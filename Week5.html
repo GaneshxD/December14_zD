@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Search algorithms - step-by-step solutions</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&display=swap" rel="stylesheet">
+<style>
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#222;background:#f6f6f4;margin:0;line-height:1.6}
+main{max-width:880px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:26px;margin:0 0 4px}
+h2{font-size:20px;margin:36px 0 8px}
+.card{background:#fff;border:1px solid #e3e3e3;border-radius:12px;padding:16px}
+.view svg{display:block;width:100%;height:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:12px}
+figure{margin:0;border:1px solid #eee;border-radius:8px;padding:8px;background:#fff;break-inside:avoid}
+figcaption{font-size:13px;color:#666;margin-bottom:4px}
+.controls{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
+button{font:inherit;font-size:14px;padding:6px 14px;border:1px solid #c8c8c8;border-radius:8px;background:#fff;cursor:pointer}
+button:hover{background:#f2f2f2}
+button.on{background:#e8f0fb;border-color:#1f5fbf;color:#1f5fbf}
+.lbl{flex:1;text-align:center;color:#666;font-size:14px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:13px;color:#555}
+.legend span{display:flex;align-items:center;gap:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;background:#fff;margin-top:14px}
+th,td{border:1px solid #ddd;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#f3f3f3}
+.note{font-size:14px;color:#555}
+@media print{body{background:#fff}.controls,.algs{display:none}.card{border:none;padding:0}}
+</style>
+</head>
+<body>
+<main>
+<h1>Search algorithms - step-by-step solutions</h1>
+<p class="note">Use Prev / Next to move through each step, or "Show all steps" to see (and print) every step at once.</p>
+
+<h2>Question 1: Uniform cost search (A → J)</h2>
+<div class="card">
+  <div id="q1view" class="view"></div>
+  <div class="controls">
+    <button id="q1prev">← Prev</button>
+    <span class="lbl" id="q1lbl"></span>
+    <button id="q1next">Next →</button>
+    <button id="q1all">Show all steps</button>
+  </div>
+  <div class="legend">
+    <span><svg width="22" height="22"><circle cx="11" cy="11" r="7" fill="none" stroke="#1f5fbf" stroke-width="1.5"/><circle cx="11" cy="11" r="10" fill="none" stroke="#1f5fbf" stroke-width="1.5"/></svg>Expanding now</span>
+    <span><svg width="22" height="22"><circle cx="11" cy="11" r="9" fill="#dcefd6" stroke="#c0392b" stroke-width="1.5"/></svg>Explored</span>
+    <span><svg width="28" height="10"><line x1="2" y1="5" x2="26" y2="5" stroke="#1f5fbf" stroke-width="2.5"/></svg>Edge checked</span>
+    <span><svg width="28" height="10"><line x1="2" y1="5" x2="26" y2="5" stroke="#1f5fbf" stroke-width="2" stroke-dasharray="5 4"/></svg>Costlier, skipped</span>
+    <span><svg width="28" height="10"><line x1="2" y1="5" x2="26" y2="5" stroke="#2e8b3e" stroke-width="3.5"/></svg>Final path</span>
+  </div>
+</div>
+<table>
+  <tr><th>Step</th><th>Expand (cost)</th><th>New costs found</th><th>Frontier after step</th><th>Explored</th></tr>
+  <tr><td>1</td><td>A (0)</td><td>B=4, C=7</td><td>B4, C7</td><td>A</td></tr>
+  <tr><td>2</td><td>B (4)</td><td>D=5, E=7</td><td>D5, C7, E7</td><td>A, B</td></tr>
+  <tr><td>3</td><td>D (5)</td><td>H=8</td><td>C7, E7, H8</td><td>A, B, D</td></tr>
+  <tr><td>4</td><td>C (7)</td><td>G=12 (D via C = 10, ignored)</td><td>E7, H8, G12</td><td>A, B, D, C</td></tr>
+  <tr><td>5</td><td>E (7)</td><td>F=15</td><td>H8, G12, F15</td><td>A, B, D, C, E</td></tr>
+  <tr><td>6</td><td>H (8)</td><td>J=14</td><td>G12, J14, F15</td><td>A, B, D, C, E, H</td></tr>
+  <tr><td>7</td><td>G (12)</td><td>(H via G = 16, ignored)</td><td>J14, F15</td><td>A, B, D, C, E, H, G</td></tr>
+  <tr><td>8</td><td>J (14)</td><td colspan="3"><b>Goal reached.</b> Path A → B → D → H → J, cost 4+1+3+6 = 14. Visit order: A, B, D, C, E, H, G, J</td></tr>
+</table>
+<p class="note">C and E tie at cost 7, so the tie is broken alphabetically (C first).</p>
+
+<h2>Question 2: BFS, DFS and UCS (S → G)</h2>
+<p class="note">Rules used: the graph is undirected; neighbours are taken in alphabetical order; a node counts as visited when it is taken out of the queue/stack; the search stops when G is taken out.</p>
+<div class="card">
+  <div class="algs controls" style="margin:0 0 12px">
+    <button class="alg" data-a="bfs">BFS</button>
+    <button class="alg" data-a="dfs">DFS</button>
+    <button class="alg" data-a="ucs">UCS</button>
+  </div>
+  <div id="q2view" class="view"></div>
+  <div class="controls">
+    <button id="q2prev">← Prev</button>
+    <span class="lbl" id="q2lbl"></span>
+    <button id="q2next">Next →</button>
+    <button id="q2all">Show all steps</button>
+  </div>
+  <div class="legend">
+    <span><svg width="22" height="22"><circle cx="11" cy="11" r="7" fill="none" stroke="#1f5fbf" stroke-width="1.5"/><circle cx="11" cy="11" r="10" fill="none" stroke="#1f5fbf" stroke-width="1.5"/></svg>Current node</span>
+    <span><svg width="22" height="22"><circle cx="11" cy="11" r="9" fill="#dcefd6" stroke="#333" stroke-width="1"/></svg>Explored</span>
+    <span><svg width="28" height="10"><line x1="2" y1="5" x2="26" y2="5" stroke="#1f5fbf" stroke-width="2.6"/></svg>Edge used this step</span>
+    <span><svg width="28" height="10"><line x1="2" y1="5" x2="26" y2="5" stroke="#1f5fbf" stroke-width="2" stroke-dasharray="5 4"/></svg>Costlier, skipped</span>
+    <span><svg width="28" height="10"><line x1="2" y1="5" x2="26" y2="5" stroke="#2e8b3e" stroke-width="3.5"/></svg>Path returned</span>
+  </div>
+</div>
+<table>
+  <tr><th></th><th>Order of visits</th><th>Path returned</th><th>Cost</th></tr>
+  <tr><td><b>BFS</b></td><td>S, A, B, C, D, E, G</td><td>S → B → G</td><td>15</td></tr>
+  <tr><td><b>DFS</b></td><td>S, A, D, B, E, C, F, G</td><td>S → A → D → B → E → F → G</td><td>23</td></tr>
+  <tr><td><b>UCS</b></td><td>S, C, A, E, B, D, H, F, G</td><td>S → C → E → B → G</td><td>14</td></tr>
+</table>
+<p class="note">Only UCS gives the cheapest path. If your DFS version skips nodes already on the stack, DFS gives S, A, D, F, E, H, G with path S → A → D → F → G (cost 16). For UCS, S → C → E → F → G also costs 14; UCS keeps the path through B because it was found first and the other is not cheaper.</p>
+</main>
+
+<script>
+const RED='#c0392b',BLUE='#1f5fbf',GREEN='#2e8b3e',INK='#222',NOTE='#b03a2e',GRAY='#555';
+const MK={[RED]:'r',[BLUE]:'b',[GREEN]:'g',[GRAY]:'k'};
+const HAND="Caveat, 'Comic Sans MS', cursive";
+const SANS="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
+const SERIF="'Times New Roman', Georgia, serif";
+const $=id=>document.getElementById(id);
+let uid=0;
+function defs(){const u='m'+(uid++);const mk=(s,c)=>`<marker id="${u}${s}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="${c}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker>`;return [u,'<defs>'+mk('r',RED)+mk('b',BLUE)+mk('g',GREEN)+mk('k',GRAY)+'</defs>'];}
+function T(x,y,s,o){o=o||{};return `<text x="${x}" y="${y}" text-anchor="${o.a||'middle'}" dominant-baseline="central" fill="${o.c||INK}" font-size="${o.s||14}" font-family="${o.f||SANS}"${o.i?' font-style="italic"':''}${o.w?' font-weight="600"':''}>${s}</text>`;}
+function ln(P,k,c,w,u,o){o=o||{};const a=P[k[0]],b=P[k[1]];const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L;const s1=o.s1||20,s2=o.noarrow?s1:(o.s2||24);
+return `<line x1="${(a[0]+ux*s1).toFixed(1)}" y1="${(a[1]+uy*s1).toFixed(1)}" x2="${(b[0]-ux*s2).toFixed(1)}" y2="${(b[1]-uy*s2).toFixed(1)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"${o.dash?' stroke-dasharray="6 5"':''}${o.op?` opacity="${o.op}"`:''}${o.noarrow?'':` marker-end="url(#${u}${MK[c]})"`}/>`;}
+
+/* ---------- Question 1 ---------- */
+const Q1N={A:[100,100],B:[240,100],E:[380,100],C:[100,220],D:[240,220],F:[380,220],G:[100,340],H:[240,340],J:[380,340]};
+const Q1W={AB:4,BE:3,AC:7,BD:1,EF:8,CD:3,CG:5,DH:3,FJ:7,GH:4,HJ:6};
+const Q1G={A:0,B:4,C:7,D:5,E:7,H:8,G:12,F:15,J:14};
+function q1wpos(k){const a=Q1N[k[0]],b=Q1N[k[1]];if(a[1]===b[1])return[(a[0]+b[0])/2,k==='GH'?a[1]+20:a[1]-13];return[a[0]===100?a[0]-16:a[0]+14,(a[1]+b[1])/2];}
+const Q1S=[
+{cur:null,ex:'',seen:'A',lines:['Start: queue has A','Frontier:','A(0)','Explored:','none']},
+{cur:'A',ex:'',seen:'ABC',chk:['AB','AC'],lines:['Step 1: Expand A (0)','Frontier:','B(4), C(7)','Explored:','A']},
+{cur:'B',ex:'A',seen:'ABCDE',chk:['BD','BE'],lines:['Step 2: Expand B (4)','Frontier:','D(5), C(7), E(7)','Explored:','A, B']},
+{cur:'D',ex:'AB',seen:'ABCDEH',chk:['DH'],lines:['Step 3: Expand D (5)','Frontier:','C(7), E(7), H(8)','Explored:','A, B, D']},
+{cur:'C',ex:'ABD',seen:'ABCDEHG',chk:['CG'],ign:['CD'],note:[170,243,'10 > 5, skip'],lines:['Step 4: Expand C (7)','Frontier:','E(7), H(8), G(12)','Explored:','A, B, D, C','Tie C = E = 7','C first (alphabetical)']},
+{cur:'E',ex:'ABDC',seen:'ABCDEHGF',chk:['EF'],lines:['Step 5: Expand E (7)','Frontier:','H(8), G(12), F(15)','Explored:','A, B, D, C, E']},
+{cur:'H',ex:'ABDCE',seen:'ABCDEHGFJ',chk:['HJ'],lines:['Step 6: Expand H (8)','Frontier:','G(12), J(14), F(15)','Explored:','A, B, D, C, E, H']},
+{cur:'G',ex:'ABDCEH',seen:'ABCDEHGFJ',ign:['GH'],note:[170,385,'16 > 8, skip'],lines:['Step 7: Expand G (12)','Frontier:','J(14), F(15)','Explored:','A, B, D, C, E, H, G']},
+{cur:'J',goal:true,ex:'ABDCEHG',seen:'ABCDEHGFJ',path:['AB','BD','DH','HJ'],lines:['Step 8: Expand J (14)','Goal reached!','Path: A → B → D → H → J','Cost = 4+1+3+6 = 14','Visit order:','A, B, D, C, E, H, G, J']}
+];
+function q1Svg(i){const [u,df]=defs();const s=Q1S[i],N=Q1N;let o='<rect x="0" y="0" width="680" height="410" fill="#fffef8"/>';
+for(let y=40;y<=400;y+=30)o+=`<line x1="0" y1="${y}" x2="680" y2="${y}" stroke="#d4e3f3"/>`;
+o+='<line x1="40" y1="0" x2="40" y2="410" stroke="#eeb4b4" stroke-width="1.2"/>';
+o+=T(250,50,'Uniform Cost Search',{s:30,c:RED,f:HAND})+T(458,50,'Qsn: Visit A → J',{s:22,c:RED,f:HAND,a:'start'});
+o+=`<rect x="452" y="74" width="212" height="310" rx="6" fill="none" stroke="${BLUE}" stroke-width="1.2"/>`;
+for(const k of s.ex){const[x,y]=N[k];o+=`<circle cx="${x}" cy="${y}" r="19" fill="#dcefd6"/>`;}
+if(s.goal){const[x,y]=N.J;o+=`<circle cx="${x}" cy="${y}" r="19" fill="#dcefd6"/>`;}
+for(const k in Q1W){o+=ln(N,k,RED,1.5,u,{s1:22,s2:25});const p=q1wpos(k);o+=T(p[0],p[1],Q1W[k],{s:22,c:RED,f:HAND});}
+(s.chk||[]).forEach(k=>o+=ln(N,k,BLUE,2.5,u,{s1:22,s2:25}));
+(s.ign||[]).forEach(k=>o+=ln(N,k,BLUE,2,u,{s1:22,s2:25,dash:1}));
+(s.path||[]).forEach(k=>o+=ln(N,k,GREEN,3.5,u,{s1:22,s2:25}));
+for(const k in N){const[x,y]=N[k];o+=`<circle cx="${x}" cy="${y}" r="20" fill="none" stroke="${RED}" stroke-width="1.5"/>`+T(x,y+1,k,{s:24,c:RED,f:HAND});}
+if(s.cur){const[x,y]=N[s.cur];const c=s.goal?GREEN:BLUE;o+=`<circle cx="${x}" cy="${y}" r="24" fill="none" stroke="${c}" stroke-width="1.6"/><circle cx="${x}" cy="${y}" r="28" fill="none" stroke="${c}" stroke-width="1.6"/>`;}
+for(const k of s.seen){const[x,y]=N[k];const done=s.ex.includes(k)||(s.goal&&k==='J');o+=T(x+28,y-25,'g='+Q1G[k],{s:19,c:done?GREEN:BLUE,f:HAND,a:'start'});}
+if(s.note)o+=T(s.note[0],s.note[1],s.note[2],{s:19,c:BLUE,f:HAND});
+s.lines.forEach((t,j)=>{const y=106+j*31;let size=20,c=BLUE,x=466;
+if(j===0)size=22;else if(t.endsWith(':'))c=RED;else if(t==='Goal reached!'){c=GREEN;size=22;}else x=476;
+if(s.goal&&j>1&&!t.endsWith(':'))x=466;
+o+=T(x,y,t,{s:size,c:c,f:HAND,a:'start'});});
+return `<svg viewBox="0 0 680 410" role="img" aria-label="Uniform cost search ${i?'step '+i:'start'}">${df}${o}</svg>`;}
+
+/* ---------- Question 2 ---------- */
+const P={S:[60,200],A:[150,100],B:[150,200],C:[150,300],D:[250,100],E:[250,300],F:[350,100],H:[350,300],G:[430,200]};
+const LP={S:[46,238],A:[150,70],B:[150,163],C:[150,332],D:[250,70],E:[250,332],F:[350,70],H:[350,332],G:[438,163]};
+const ED={SA:3,SB:6,SC:2,AD:3,BD:4,BG:9,BE:2,CE:1,DF:5,EF:6,EH:5,FG:5,HG:8};
+const WP={SA:[105,150],SB:[105,200],SC:[105,250],AD:[200,100],BD:[200,150],BG:[215,200],BE:[200,250],CE:[200,300],DF:[300,100],EF:[325,150],EH:[300,300],FG:[390,150],HG:[390,250]};
+const Q2={
+bfs:{name:'BFS (queue, FIFO)',order:'SABCDEG',steps:[
+{ex:'',lines:['#Start at S','Queue (front first):','S','Visited:','none']},
+{cur:'S',ex:'',tree:['SA','SB','SC'],chk:['SA','SB','SC'],lines:['#Step 1: Visit S','Queue (front first):','A, B, C','Visited:','S','!Add A, B, C']},
+{cur:'A',ex:'S',tree:['SA','SB','SC','AD'],chk:['AD'],lines:['#Step 2: Visit A','Queue (front first):','B, C, D','Visited:','S, A','!Add D']},
+{cur:'B',ex:'SA',tree:['SA','SB','SC','AD','BE','BG'],chk:['BE','BG'],lines:['#Step 3: Visit B','Queue (front first):','C, D, E, G','Visited:','S, A, B','!Add E, G (D already queued)']},
+{cur:'C',ex:'SAB',tree:['SA','SB','SC','AD','BE','BG'],lines:['#Step 4: Visit C','Queue (front first):','D, E, G','Visited:','S, A, B, C','!Nothing new (E queued)']},
+{cur:'D',ex:'SABC',tree:['SA','SB','SC','AD','BE','BG','DF'],chk:['DF'],lines:['#Step 5: Visit D','Queue (front first):','E, G, F','Visited:','S, A, B, C, D','!Add F']},
+{cur:'E',ex:'SABCD',tree:['SA','SB','SC','AD','BE','BG','DF','EH'],chk:['EH'],lines:['#Step 6: Visit E','Queue (front first):','G, F, H','Visited:','S, A, B, C, D, E','!Add H']},
+{cur:'G',goal:1,ex:'SABCDE',path:['SB','BG'],lines:['#Step 7: Visit G','*Goal reached!','Path:','S → B → G','Cost = 6 + 9 = 15','Visit order:','S, A, B, C, D, E, G']}]},
+dfs:{name:'DFS (stack, LIFO)',order:'SADBECFG',steps:[
+{ex:'',lines:['#Start at S','Stack (current path):','S','Visited:','none']},
+{cur:'S',ex:'',lines:['#Step 1: Visit S','Stack (current path):','S','Visited:','S','!Go deeper: A (first unvisited)']},
+{cur:'A',ex:'S',tree:['SA'],chk:['SA'],lines:['#Step 2: Visit A','Stack (current path):','S → A','Visited:','S, A']},
+{cur:'D',ex:'SA',tree:['SA','AD'],chk:['AD'],lines:['#Step 3: Visit D','Stack (current path):','S → A → D','Visited:','S, A, D']},
+{cur:'B',ex:'SAD',tree:['SA','AD','DB'],chk:['DB'],lines:['#Step 4: Visit B','Stack (current path):','S → A → D → B','Visited:','S, A, D, B']},
+{cur:'E',ex:'SADB',tree:['SA','AD','DB','BE'],chk:['BE'],lines:['#Step 5: Visit E','Stack (current path):','S → A → D → B → E','Visited:','S, A, D, B, E']},
+{cur:'C',ex:'SADBE',tree:['SA','AD','DB','BE','EC'],chk:['EC'],lines:['#Step 6: Visit C','Stack (current path):','S → A → D → B → E → C','Visited:','S, A, D, B, E, C','!Dead end, backtrack to E']},
+{cur:'F',ex:'SADBEC',tree:['SA','AD','DB','BE','EC','EF'],chk:['EF'],lines:['#Step 7: Visit F','Stack (current path):','S → A → D → B → E → F','Visited:','S, A, D, B, E, C, F']},
+{cur:'G',goal:1,ex:'SADBECF',path:['SA','AD','DB','BE','EF','FG'],lines:['#Step 8: Visit G','*Goal reached!','Path:','S → A → D → B → E → F → G','Cost = 3+3+4+2+6+5 = 23','Visit order:','S, A, D, B, E, C, F, G']}]},
+ucs:{name:'UCS (lowest cost first)',steps:[
+{ex:'',seen:'S',lines:['#Start at S','Frontier (cost):','S0','Explored:','none']},
+{cur:'S',ex:'',seen:'SABC',tree:['SA','SB','SC'],chk:['SA','SB','SC'],lines:['#Step 1: Expand S (0)','Frontier (cost):','C2, A3, B6','Explored:','S']},
+{cur:'C',ex:'S',seen:'SABCE',tree:['SA','SB','SC','CE'],chk:['CE'],lines:['#Step 2: Expand C (2)','Frontier (cost):','A3, E3, B6','Explored:','S, C']},
+{cur:'A',ex:'SC',seen:'SABCED',tree:['SA','SB','SC','CE','AD'],chk:['AD'],lines:['#Step 3: Expand A (3)','Frontier (cost):','E3, B6, D6','Explored:','S, C, A','!Tie A = E = 3, A first']},
+{cur:'E',ex:'SCA',seen:'SABCEDFH',tree:['SA','SC','CE','AD','EB','EF','EH'],chk:['EB','EF','EH'],ign:['SB'],lines:['#Step 4: Expand E (3)','Frontier (cost):','B5, D6, H8, F9','Explored:','S, C, A, E','!B: 3+2 = 5 &lt; 6, update']},
+{cur:'B',ex:'SCAE',seen:'SABCEDFHG',tree:['SA','SC','CE','AD','EB','EF','EH','BG'],chk:['BG'],ign:['BD'],lines:['#Step 5: Expand B (5)','Frontier (cost):','D6, H8, F9, G14','Explored:','S, C, A, E, B','!D via B = 9 > 6, skip']},
+{cur:'D',ex:'SCAEB',seen:'SABCEDFHG',tree:['SA','SC','CE','AD','EB','EF','EH','BG'],ign:['DF'],lines:['#Step 6: Expand D (6)','Frontier (cost):','H8, F9, G14','Explored:','S, C, A, E, B, D','!F via D = 11 > 9, skip']},
+{cur:'H',ex:'SCAEBD',seen:'SABCEDFHG',tree:['SA','SC','CE','AD','EB','EF','EH','BG'],ign:['HG'],lines:['#Step 7: Expand H (8)','Frontier (cost):','F9, G14','Explored:','S, C, A, E, B, D, H','!G via H = 16 > 14, skip']},
+{cur:'F',ex:'SCAEBDH',seen:'SABCEDFHG',tree:['SA','SC','CE','AD','EB','EF','EH','BG'],ign:['FG'],lines:['#Step 8: Expand F (9)','Frontier (cost):','G14','Explored:','S, C, A, E, B, D, H, F','!G via F = 14, not less, keep']},
+{cur:'G',goal:1,ex:'SCAEBDHF',seen:'SABCEDFHG',path:['SC','CE','EB','BG'],lines:['#Step 9: Expand G (14)','*Goal reached!','Path:','S → C → E → B → G','Cost = 2+1+2+9 = 14','Visit order:','S, C, A, E, B, D, H, F, G','!(S→C→E→F→G also costs 14)']}]}
+};
+function q2Svg(alg,i){const [u,df]=defs();const A=Q2[alg],st=A.steps[i];
+let o='<rect x="1" y="1" width="678" height="358" rx="10" fill="#ffffff" stroke="#e2e2e2"/>';
+for(const k of st.ex){const[x,y]=P[k];o+=`<circle cx="${x}" cy="${y}" r="17" fill="#dcefd6"/>`;}
+if(st.goal){const[x,y]=P[st.cur];o+=`<circle cx="${x}" cy="${y}" r="17" fill="#dcefd6"/>`;}
+for(const k in ED)o+=ln(P,k,GRAY,1,u,{noarrow:1});
+(st.tree||[]).forEach(k=>{if(!(st.chk||[]).includes(k))o+=ln(P,k,BLUE,1.6,u,{op:0.5});});
+(st.chk||[]).forEach(k=>o+=ln(P,k,BLUE,2.6,u));
+(st.ign||[]).forEach(k=>o+=ln(P,k,BLUE,2,u,{dash:1,noarrow:1}));
+(st.path||[]).forEach(k=>o+=ln(P,k,GREEN,3.5,u));
+for(const k in ED){const[x,y]=WP[k];o+=`<rect x="${x-8}" y="${y-8}" width="16" height="16" fill="#ffffff"/>`+T(x,y,ED[k],{s:12,c:'#333'});}
+for(const k in P){const[x,y]=P[k];o+=`<circle cx="${x}" cy="${y}" r="18" fill="none" stroke="${INK}" stroke-width="1"/>`+T(x,y+1,k,{s:18,f:SERIF,i:1});}
+if(st.cur){const[x,y]=P[st.cur];const c=st.goal?GREEN:BLUE;o+=`<circle cx="${x}" cy="${y}" r="22" fill="none" stroke="${c}" stroke-width="1.6"/><circle cx="${x}" cy="${y}" r="26" fill="none" stroke="${c}" stroke-width="1.6"/>`;}
+if(alg==='ucs'){const g={S:0,A:3,C:2,E:3,D:6,F:9,H:8,G:14,B:i<4?6:5};for(const k of st.seen){const[x,y]=LP[k];const done=st.ex.includes(k)||(st.goal&&k===st.cur);o+=T(x,y,'g='+g[k],{s:13,c:done?GREEN:BLUE});}}
+else{[...A.order.slice(0,i)].forEach((k,j)=>{const[x,y]=LP[k];o+=T(x,y,'('+(j+1)+')',{s:13,c:(st.ex.includes(k)||st.goal)?GREEN:BLUE});});}
+o+='<rect x="458" y="22" width="212" height="316" rx="6" fill="none" stroke="#c9d6ea"/>';
+o+=T(470,46,A.name,{s:12,c:'#666',a:'start'});
+st.lines.forEach((t,j)=>{const y=76+j*27;let p={a:'start',s:13,c:BLUE},x=478;
+if(t[0]==='#'){t=t.slice(1);p={a:'start',s:14,c:INK,w:1};x=470;}
+else if(t[0]==='!'){t=t.slice(1);p={a:'start',s:12,c:NOTE};x=470;}
+else if(t[0]==='*'){t=t.slice(1);p={a:'start',s:14,c:GREEN,w:1};x=470;}
+else if(t.endsWith(':')){p={a:'start',s:12,c:'#666'};x=470;}
+o+=T(x,y,t,p);});
+return `<svg viewBox="0 0 680 360" role="img" aria-label="${alg.toUpperCase()} ${i?'step '+i:'start'}">${df}${o}</svg>`;}
+
+/* ---------- Controls ---------- */
+const S1={i:0,all:false},S2={i:0,all:false,alg:'bfs'};
+function drawQ1(){const v=$('q1view'),n=Q1S.length-1;
+if(S1.all){v.className='view grid';v.innerHTML=Q1S.map((_,k)=>`<figure><figcaption>${k?'Step '+k:'Start'}</figcaption>${q1Svg(k)}</figure>`).join('');}
+else{v.className='view';v.innerHTML=q1Svg(S1.i);}
+$('q1lbl').textContent=S1.all?'All steps':(S1.i?'Step '+S1.i:'Start')+' of '+n;
+$('q1all').textContent=S1.all?'Show one step':'Show all steps';
+$('q1prev').style.visibility=$('q1next').style.visibility=S1.all?'hidden':'visible';}
+function drawQ2(){const v=$('q2view'),steps=Q2[S2.alg].steps,n=steps.length-1,name=S2.alg.toUpperCase();
+if(S2.all){v.className='view grid';v.innerHTML=steps.map((_,k)=>`<figure><figcaption>${name} - ${k?'Step '+k:'Start'}</figcaption>${q2Svg(S2.alg,k)}</figure>`).join('');}
+else{v.className='view';v.innerHTML=q2Svg(S2.alg,S2.i);}
+$('q2lbl').textContent=name+' - '+(S2.all?'all steps':(S2.i?'step '+S2.i:'start')+' of '+n);
+$('q2all').textContent=S2.all?'Show one step':'Show all steps';
+$('q2prev').style.visibility=$('q2next').style.visibility=S2.all?'hidden':'visible';
+document.querySelectorAll('.alg').forEach(b=>b.classList.toggle('on',b.dataset.a===S2.alg));}
+$('q1prev').onclick=()=>{const L=Q1S.length;S1.i=(S1.i+L-1)%L;drawQ1();};
+$('q1next').onclick=()=>{const L=Q1S.length;S1.i=(S1.i+1)%L;drawQ1();};
+$('q1all').onclick=()=>{S1.all=!S1.all;drawQ1();};
+$('q2prev').onclick=()=>{const L=Q2[S2.alg].steps.length;S2.i=(S2.i+L-1)%L;drawQ2();};
+$('q2next').onclick=()=>{const L=Q2[S2.alg].steps.length;S2.i=(S2.i+1)%L;drawQ2();};
+$('q2all').onclick=()=>{S2.all=!S2.all;drawQ2();};
+document.querySelectorAll('.alg').forEach(b=>b.onclick=()=>{S2.alg=b.dataset.a;S2.i=0;drawQ2();});
+drawQ1();drawQ2();
+</script>
+</body>
+</html>
